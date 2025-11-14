@@ -1,0 +1,80 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  annotations:
+    deployment.kubernetes.io/revision: "1"
+  name: sdxl-studio
+  namespace: distributed
+spec:
+  progressDeadlineSeconds: 600
+  replicas: 1
+  revisionHistoryLimit: 10
+  selector:
+    matchLabels:
+      app: sdxl-studio
+  strategy:
+    type: Recreate
+  template:
+    metadata:
+      creationTimestamp: null
+      labels:
+        app: sdxl-studio
+    spec:
+      containers:
+      - env:
+        - name: SDXL_ENDPOINT_URL
+          value: http://sdxl-predictor.distributed.svc.cluster.local:8080
+        - name: GUARD_ENABLED
+          value: "false"
+        - name: SAFETY_CHECK_ENABLED
+          value: "false"
+        image: quay.io/rh-aiservices-bu/sdxl-ministudio:latest
+        imagePullPolicy: Always
+        name: container
+        ports:
+        - containerPort: 8080
+          protocol: TCP
+        terminationMessagePath: /dev/termination-log
+        terminationMessagePolicy: File
+      dnsPolicy: ClusterFirst
+      restartPolicy: Always
+      schedulerName: default-scheduler
+      terminationGracePeriodSeconds: 30
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: sdxl-studio
+  namespace: distributed
+spec:
+  clusterIP: None
+  clusterIPs:
+  - None
+  ipFamilies:
+  - IPv4
+  ipFamilyPolicy: SingleStack
+  ports:
+  - name: http1
+    port: 80
+    targetPort: 8888
+  selector:
+    app: sdxl-studio
+---
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: sdxl-studio
+  namespace: distributed
+spec:
+  path: /
+  to:
+    name: sdxl-studio
+    weight: 100
+    kind: Service
+  host: ''
+  tls:
+    insecureEdgeTerminationPolicy: ''
+    termination: edge
+  port:
+    targetPort: http1
+  alternateBackends: []

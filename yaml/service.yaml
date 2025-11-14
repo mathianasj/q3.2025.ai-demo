@@ -1,0 +1,101 @@
+kind: Service
+apiVersion: v1
+metadata:
+  annotations:
+    openshift.io/display-name: SDXL-1.0
+    serving.kserve.io/deploymentMode: RawDeployment
+    service.alpha.openshift.io/serving-cert-signed-by: openshift-service-serving-signer@1762956282
+    internal.serving.kserve.io/configMountPath: /mnt/configs
+    service.beta.openshift.io/serving-cert-secret-name: sdxl-predictor-serving-cert
+    service.beta.openshift.io/serving-cert-signed-by: openshift-service-serving-signer@1762956282
+    serving.knative.dev/progress-deadline: 45m
+    internal.serving.kserve.io/agent: 'true'
+    internal.serving.kserve.io/modelDir: /mnt/models
+    internal.serving.kserve.io/configVolumeName: modelconfig-sdxl-0
+  resourceVersion: '188880'
+  name: sdxl-predictor
+  uid: c341f045-14a7-4934-9fbf-f3df215bade3
+  creationTimestamp: '2025-11-12T17:07:12Z'
+  managedFields:
+    - manager: manager
+      operation: Update
+      apiVersion: v1
+      time: '2025-11-12T17:07:12Z'
+      fieldsType: FieldsV1
+      fieldsV1:
+        'f:metadata':
+          'f:annotations':
+            'f:service.beta.openshift.io/serving-cert-secret-name': {}
+            'f:internal.serving.kserve.io/modelDir': {}
+            'f:internal.serving.kserve.io/configVolumeName': {}
+            'f:internal.serving.kserve.io/agent': {}
+            .: {}
+            'f:openshift.io/display-name': {}
+            'f:serving.knative.dev/progress-deadline': {}
+            'f:serving.kserve.io/deploymentMode': {}
+            'f:internal.serving.kserve.io/configMountPath': {}
+          'f:labels':
+            .: {}
+            'f:app': {}
+            'f:component': {}
+            'f:opendatahub.io/dashboard': {}
+            'f:serving.kserve.io/inferenceservice': {}
+          'f:ownerReferences':
+            .: {}
+            'k:{"uid":"298ada8a-76c6-4976-b87b-340b946caf8b"}': {}
+        'f:spec':
+          'f:clusterIP': {}
+          'f:internalTrafficPolicy': {}
+          'f:ports':
+            .: {}
+            'k:{"port":80,"protocol":"TCP"}':
+              .: {}
+              'f:name': {}
+              'f:port': {}
+              'f:protocol': {}
+              'f:targetPort': {}
+          'f:selector': {}
+          'f:sessionAffinity': {}
+          'f:type': {}
+    - manager: service-ca-operator
+      operation: Update
+      apiVersion: v1
+      time: '2025-11-12T17:07:13Z'
+      fieldsType: FieldsV1
+      fieldsV1:
+        'f:metadata':
+          'f:annotations':
+            'f:service.alpha.openshift.io/serving-cert-signed-by': {}
+            'f:service.beta.openshift.io/serving-cert-signed-by': {}
+  namespace: distributed
+  ownerReferences:
+    - apiVersion: serving.kserve.io/v1beta1
+      kind: InferenceService
+      name: sdxl
+      uid: 298ada8a-76c6-4976-b87b-340b946caf8b
+      controller: true
+      blockOwnerDeletion: true
+  labels:
+    app: isvc.sdxl-predictor
+    component: predictor
+    opendatahub.io/dashboard: 'true'
+    serving.kserve.io/inferenceservice: sdxl
+spec:
+  clusterIP: None
+  ipFamilies:
+    - IPv4
+  ports:
+    - name: http1
+      protocol: TCP
+      port: 80
+      targetPort: 8080
+  internalTrafficPolicy: Cluster
+  clusterIPs:
+    - None
+  type: ClusterIP
+  ipFamilyPolicy: SingleStack
+  sessionAffinity: None
+  selector:
+    app: isvc.sdxl-predictor
+status:
+  loadBalancer: {}

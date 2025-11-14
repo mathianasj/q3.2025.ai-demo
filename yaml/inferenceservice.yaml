@@ -1,0 +1,35 @@
+apiVersion: serving.kserve.io/v1beta1
+kind: InferenceService
+metadata:
+  annotations:
+    openshift.io/display-name: SDXL-1.0
+    serving.knative.dev/progress-deadline: 45m
+    serving.kserve.io/deploymentMode: RawDeployment
+  labels:
+    opendatahub.io/dashboard: "true"
+  name: sdxl
+  namespace: distributed
+spec:
+  predictor:
+    automountServiceAccountToken: false
+    maxReplicas: 1
+    minReplicas: 1
+    model:
+      args:
+      - --model_id=stabilityai/stable-diffusion-xl-base-1.0
+      - --use_refiner=True
+      - --refiner_id=stabilityai/stable-diffusion-xl-refiner-1.0
+      - --device=cuda
+      modelFormat:
+        name: sdxl
+      name: ""
+      resources:
+        limits:
+          nvidia.com/gpu: "1"
+        requests:
+          nvidia.com/gpu: "1"
+      runtime: kserve-sdxl
+    tolerations:
+    - effect: NoSchedule
+      key: nvidia.com/gpu
+      operator: Exists
